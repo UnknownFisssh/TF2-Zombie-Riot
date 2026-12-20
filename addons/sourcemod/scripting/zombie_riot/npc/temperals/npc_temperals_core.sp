@@ -48,10 +48,6 @@ enum struct RaidBossStatus
 	bool allow_builings;
 	//float maxplayers;
 	float RaidTime;
-	//They are commented out, since we use the new method
-	float Reduction_45;
-	float Reduction_60;
-	float Reduction_Last;
 	bool ignore_scaling;
 	bool maxscale;
 	bool nomaxplayercap;
