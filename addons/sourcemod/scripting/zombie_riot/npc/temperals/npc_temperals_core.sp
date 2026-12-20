@@ -70,7 +70,6 @@ enum struct RaidBossStatus
 		b_thisNpcIsARaid[npc.index] = this.israid;
 		npc.m_bThisNpcIsABoss = true;
 		RaidModeTime = GetGameTime(npc.index) + this.RaidTime;
-		RemoveAllDamageAddition();
 		if(this.ignore_scaling)
 		{
 			char buffers[3][64];
