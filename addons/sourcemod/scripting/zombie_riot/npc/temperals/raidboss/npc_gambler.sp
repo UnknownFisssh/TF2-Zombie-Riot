@@ -933,9 +933,6 @@ methodmap TheTemperalGambler < CClotBody
 				
 				Raid.israid = true; //If raid true, If superboss false
 				Raid.allow_builings = true;
-				Raid.Reduction_45 = 0.15;
-				Raid.Reduction_60 = 0.3;
-				Raid.Reduction_Last = 0.4;
 				Raid.RaidTime = notime ? 99999.0 : 300.0;
 				
 				//If you want to check if there is already a raid, and want to add args for that !Raid.Setup(true, npc);

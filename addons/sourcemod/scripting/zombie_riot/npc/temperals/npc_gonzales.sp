@@ -545,12 +545,12 @@ methodmap Pablo_Gonzales < CClotBody
 			RaidBossStatus Raid;
 			Raid.israid = superboss; //If raid true, If superboss false
 			Raid.allow_builings = superboss;
-			if(Raid.israid && !noscaling)
-			{
-				Raid.Reduction_45 = 0.15;
-				Raid.Reduction_60 = 0.3;
-				Raid.Reduction_Last = 0.4;
-			}
+			//if(Raid.israid && !noscaling)
+			//{
+			//	Raid.Reduction_45 = 0.15;
+			//	Raid.Reduction_60 = 0.3;
+			//	Raid.Reduction_Last = 0.4;
+			//}
 			
 			Raid.RaidTime = Raid.israid ? 215.0 : 99999.0;
 			Raid.ignore_scaling = noscaling;
