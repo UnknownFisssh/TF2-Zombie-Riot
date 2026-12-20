@@ -12,6 +12,7 @@ static int GamblerMultiUseColor[4];
 static int i_AngerLines_OfNonExistance = 0;
 static int i_Introduction_Anim_State = 0;
 static float fl_DefaultSpeed = 300.0;
+static bool b_GamblerNoWaveScaleDmg = false;
 
 enum 
 {
@@ -911,8 +912,25 @@ methodmap TheTemperalGambler < CClotBody
 			//b_NameNoTranslation[npc.index] = true;
 			if(!clone)
 			{
-				bool notime = (Waves_InFreeplay() || StrContains(data, "worthless") != -1 || StrContains(data, "easymode") != -1);
 				RaidBossStatus Raid;
+				if(StrContains(data, "NoWaveScaling", true) != -1)
+				{
+					b_GamblerNoWaveScaleDmg = true;
+					Raid.ignore_scaling = true;
+				}
+				else
+				{
+					if(StrContains(data, "MaxScale", true) != -1)
+					{
+						Raid.maxscale = true;
+					}
+					if(StrContains(data, "NoMaxPlayerCap", true) != -1)
+					{
+						Raid.nomaxplayercap = true;
+					}
+				}
+				bool notime = (Waves_InFreeplay() || StrContains(data, "worthless") != -1 || StrContains(data, "easymode") != -1);
+				
 				Raid.israid = true; //If raid true, If superboss false
 				Raid.allow_builings = true;
 				Raid.Reduction_45 = 0.15;
@@ -922,7 +940,7 @@ methodmap TheTemperalGambler < CClotBody
 				
 				//If you want to check if there is already a raid, and want to add args for that !Raid.Setup(true, npc);
 				//viceversa
-				if(Raid.Setup(true, npc, data))//We are the raid!, if not use else or Check()
+				if(Raid.Setup(Raid.Check() ? false : true, npc, data))//We are the raid!, if not use else or Check()
 				{
 					if(StrContains(data, "MaxTier") != -1)//for shits an giggles
 					{
@@ -1317,6 +1335,8 @@ static void TheGambler_SelfDefense_Melee(TheTemperalGambler npc, float gameTime,
 			//npc.PlayMeleeSound();
 
 			float damage = TheGambler_MeleeDamage_Tier(npc);
+
+			damage *= b_GamblerNoWaveScaleDmg ? 15.0 : RaidModeScaling;
 			//If you want to buff the damage or decrease it a bit, just use
 			//damage *= value; on their weapontype
 			//I didn't felt like making this longer then it should be so i did this instead a dynamic melee system for this npc lol
@@ -1395,6 +1415,7 @@ static void TheGambler_SelfDefense_Melee(TheTemperalGambler npc, float gameTime,
 			Melee.index = npc.index;
 			Melee.damage = damage;
 			Melee.func = func;
+			Melee.funcAfter = INVALID_FUNCTION;
 			Melee.knockback = knockback;
 			Melee.minVec = minVec;
 			Melee.maxVec = maxVec;
@@ -1411,33 +1432,19 @@ static float TheGambler_MeleeDamage_Tier(TheTemperalGambler npc)
 	switch(npc.i_RnD_Tier)
 	{
 		case -1, 0:
-		{
 			damage = 8.0;
-		}
 		case 1:
-		{
-			damage = 9.0;
-		}
-		case 2:
-		{
 			damage = 10.0;
-		}
-		case 3:
-		{
-			damage = 11.0;
-		}
-		case 4:
-		{
+		case 2:
 			damage = 12.0;
-		}
-		case 5:
-		{
-			damage = 13.0;
-		}
-		default:
-		{
+		case 3:
 			damage = 14.0;
-		}
+		case 4:
+			damage = 16.0;
+		case 5:
+			damage = 18.0;
+		default:
+			damage = 20.0;
 	}
 
 	return damage;
@@ -1454,75 +1461,6 @@ static void TheGambler_OnTimeHitGains_SingleTarget(int entity, int victim, float
 	TheGambler npc = view_as<TheGambler>(entity);
 	npc.fl_Money += 20.0;
 }
-/*
-void TheGambler_SingleDamage_Melee(DataPack data)
-{
-	data.Reset();
-
-	int entity = EntRefToEntIndex(data.ReadCell());
-
-	if(!IsValidEntity(entity))
-	{
-		delete data;
-		return;
-	}
-
-	CClotBody npc = view_as<CClotBody>(entity);
-
-	float damage = data.ReadFloat();
-
-	Function FuncOnHit = data.ReadFunction();
-
-	float knockback = data.ReadFloat();
-
-	Handle swingTrace;
-	int target = npc.m_iTarget;
-	float vecTarget[3]; WorldSpaceCenter(target, vecTarget);
-
-	npc.FaceTowards(vecTarget, 20000.0);
-	if(npc.DoSwingTrace(swingTrace, target))
-	{
-		target = TR_GetEntityIndex(swingTrace);	
-		float vecHit[3];
-		TR_GetEndPosition(vecHit, swingTrace);
-		if(IsValidEnemy(npc.index, target))
-		{
-			if(target > 0) 
-			{
-				// Hit sound
-				//npc.PlayMeleeHitSound();
-				//static void OnHitSingle(int entity, int victim, float damage)
-				if(FuncOnHit && FuncOnHit != INVALID_FUNCTION)
-				{
-					Call_StartFunction(null, FuncOnHit);
-					Call_PushCell(entity);
-					Call_PushCell(target);
-					Call_PushFloat(damage);
-					Call_PushCell(PlaySound);
-					Call_Finish();
-				}
-				SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_CLUB, -1, _, vecHit);
-				if(IsValidClient(target))
-				{
-					//if(!silenced)
-					if(knockback)
-					{
-						TF2_AddCondition(target, TFCond_LostFooting, 0.5);
-						TF2_AddCondition(target, TFCond_AirCurrent, 0.5);
-					}
-				}
-				if(knockback)
-				Custom_Knockback(npc.index, target, knockback, true);
-			}
-			else
-			{
-				//npc.PlayMeleeMissSound();
-			}
-		}
-	}
-	delete swingTrace;
-	delete data;
-}*/
 
 static void TheGambler_JawBreaker_OnHit(int entity, int victim, float damage, bool PlaySound)
 {
@@ -1597,6 +1535,7 @@ static void TheGambler_SelfDefense_Guns(TheTemperalGambler npc, float gameTime, 
 					
 			if(IsValidEnemy(npc.index, Enemy_I_See))
 			{
+				//damage *= b_GamblerNoWaveScaleDmg ? 15.0 : RaidModeScaling;
 				npc.m_iTarget = Enemy_I_See;
 				//npc.PlayMeleeSound();
 				//npc.AddGesture("ACT_MP_THROW");//ACT_MP_ATTACK_STAND_ITEM1

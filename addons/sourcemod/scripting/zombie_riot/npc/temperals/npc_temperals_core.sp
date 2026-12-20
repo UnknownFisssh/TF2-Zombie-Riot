@@ -53,9 +53,12 @@ enum struct RaidBossStatus
 	float Reduction_60;
 	float Reduction_Last;
 	bool ignore_scaling;
+	bool maxscale;
+	bool nomaxplayercap;
 	
 	bool Setup(bool check = false, CClotBody npc, const char[] data)
 	{
+		//Use this if ONLY YOU KNOW WHAT YOU ARE DOING, otherwise use the other thing
 		if(check && IsValidEntity(EntRefToEntIndex(RaidBossActive)))
 		{
 			return false;
@@ -67,6 +70,7 @@ enum struct RaidBossStatus
 		b_thisNpcIsARaid[npc.index] = this.israid;
 		npc.m_bThisNpcIsABoss = true;
 		RaidModeTime = GetGameTime(npc.index) + this.RaidTime;
+		RemoveAllDamageAddition();
 		if(this.ignore_scaling)
 		{
 			char buffers[3][64];
@@ -84,22 +88,27 @@ enum struct RaidBossStatus
 				RaidModeScaling = float(Waves_GetRoundScale()+1);
 			}
 
-			if(RaidModeScaling < 55)
+			if(!this.maxscale)
 			{
-				RaidModeScaling *= 0.19; //abit low, inreacing
-			}
-			else
-			{
-				RaidModeScaling *= 0.38;
+				if(RaidModeScaling < 55)
+				{
+					RaidModeScaling *= 0.19; //abit low, inreacing
+				}
+				else
+				{
+					RaidModeScaling *= 0.38;
+				}
 			}
 			
-			float amount_of_people = ZRStocks_PlayerScalingDynamic();
-			if(amount_of_people > 12.0)
+			if(!this.nomaxplayercap)
 			{
-				amount_of_people = 12.0;
+				float amount_of_people = ZRStocks_PlayerScalingDynamic();
+				if(amount_of_people > 12.0)
+				{
+					amount_of_people = 12.0;
+				}
+				amount_of_people *= 0.12;
 			}
-
-			amount_of_people *= 0.12;
 			
 			if(amount_of_people < 1.0)
 			{
@@ -423,6 +432,7 @@ enum struct Npc_MeleeAttack_Temperals
 	int index;
 	float damage;
 	Function func;
+	Function funcAfter;
 	float knockback;
 	float minVec[3];
 	float maxVec[3];
@@ -433,7 +443,8 @@ enum struct Npc_MeleeAttack_Temperals
 		DataPack pack = new DataPack();
 		pack.WriteCell(EntIndexToEntRef(this.index));
 		pack.WriteFloat(this.damage);
-		pack.WriteFunction((this.func && this.func != INVALID_FUNCTION) ? this.func : INVALID_FUNCTION);
+		pack.WriteFunction(IsValidFunction(this.func) ? this.func : INVALID_FUNCTION);
+		pack.WriteFunction(IsValidFunction(this.funcAfter) ? this.funcAfter : INVALID_FUNCTION);
 		pack.WriteFloat(this.knockback);
 		pack.WriteFloatArray(this.minVec, sizeof(this.minVec));
 		pack.WriteFloatArray(this.maxVec, sizeof(this.maxVec));
@@ -454,6 +465,17 @@ enum struct Npc_MeleeAttack_Temperals
 	}
 }
 
+stock bool IsValidFunction(Function func)
+{
+	if(!func)
+		return false;
+
+	if(func == INVALID_FUNCTION)
+		return false;
+
+	return true;
+}
+
 stock void Temperals_AoEDamage_Melee(DataPack data)
 {
 	data.Reset();
@@ -471,6 +493,7 @@ stock void Temperals_AoEDamage_Melee(DataPack data)
 	float damage = data.ReadFloat();
 
 	Function FuncOnHit = data.ReadFunction();
+	Function FuncOnHitAfter = data.ReadFunction();
 
 	float knockback = data.ReadFloat();
 
@@ -514,7 +537,7 @@ stock void Temperals_AoEDamage_Melee(DataPack data)
 					
 					// On Hit stuff
 					//static void OnHitAoe(int entity, int victim, float damage, bool Once)
-					if(FuncOnHit && FuncOnHit != INVALID_FUNCTION)
+					if(IsValidFunction(FuncOnHit))
 					{
 						Call_StartFunction(null, FuncOnHit);
 						Call_PushCell(entity);
@@ -530,6 +553,15 @@ stock void Temperals_AoEDamage_Melee(DataPack data)
 					if(!PlaySound)
 					{
 						PlaySound = true;
+					}
+
+					if(IsValidFunction(FuncOnHitAfter))
+					{
+						Call_StartFunction(null, FuncOnHitAfter);
+						Call_PushCell(entity);
+						Call_PushCell(targetTrace);
+						Call_PushFloat(damage);
+						Call_Finish();
 					}
 
 					if(IsValidClient(targetTrace))
