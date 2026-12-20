@@ -165,6 +165,19 @@ enum struct RaidBossStatus
 		}
 	}
 }
+
+stock bool IsNpcCurrentListedRaid(int entity)
+{
+	if(entity <= MaxClient)
+		return false;
+
+	int getCurrentRaid = EntRefToEntIndex(RaidBossActive);
+	if(entity != getCurrentRaid)
+		return false;
+
+	return true;
+}
+
 /**
  * Backstab detection on npcs, rather then having it hardcoded fully. Facestabber will not work on this.
  * @param attacker    Client Attacker's ID (ONLY WORKS FOR CLIENTS NOT NPCS!)
@@ -392,6 +405,19 @@ stock bool Temperlas_MultiLifeCheck(CClotBody npc, float damage, bool cantdie)
 	return false;
 }
 
+/*
+	Npc_MeleeAttack_Temperals Melee;
+	Melee.index = npc.index;
+	Melee.damage = damage;
+	Melee.func = func;
+	Melee.knockback = knockback;
+	Melee.minVec = minVec;
+	Melee.maxVec = maxVec;
+	Melee.frames = frames;
+	Melee.aoeRaid = aoe;
+	Melee.Initialize();
+*/
+//This existed before ruina did this, i am not gonna change this just cause ruina suddenly has it due to me showcasing it.
 enum struct Npc_MeleeAttack_Temperals
 {
 	int index;
@@ -414,26 +440,17 @@ enum struct Npc_MeleeAttack_Temperals
 		if(this.aoeRaid)
 		{
 			if(this.frames <= 0)
-			{
 				Temperals_AoEDamage_Melee(pack);
-			}
 			else
-			{
 				RequestFrames(Temperals_AoEDamage_Melee, this.frames, pack);
-			}
 		}
 		else
 		{
 			if(this.frames <= 0)
-			{
 				Temperals_SingleDamage_Melee(pack);
-			}
 			else
-			{
 				RequestFrames(Temperals_SingleDamage_Melee, this.frames, pack);
-			}
 		}
-		
 	}
 }
 

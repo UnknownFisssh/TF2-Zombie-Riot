@@ -1041,6 +1041,7 @@ static void TheGambler_NPCDeath(int entity)
 {
 	TheTemperalGambler npc = view_as<TheTemperalGambler>(entity);
 	//Every plugin doesn't care if someone else is the main raid. Why?
+	if(IsNpcCurrentListedRaid(entity))
 	RaidBossActive = INVALID_ENT_REFERENCE;
 
 	if(IsValidEntity(npc.m_iWearable1))
@@ -1059,11 +1060,11 @@ static void TheGambler_ClotThink(int iNPC)
 		if(GetTeam(npc.index) != TFTeam_Red)
 		{
 			int mainraid = EntRefToEntIndex(RaidBossActive);
-			if(RaidModeTime < GetGameTime() && npc.index == mainraid) {
+			if(RaidModeTime < GetGameTime() && IsNpcCurrentListedRaid(entity)) {
 				RaidBossActive = INVALID_ENT_REFERENCE;
 				int hp = RoundFloat(ReturnEntityMaxHealth(npc.index)*3.0);
 				Temperals_Spawner(npc, 25000, 10, "Defense-Mode", "npc_buster_man", 1.25, 1.25, 0.5, 0.85);
-				Temperals_Spawner(npc, hp, 1, "sc60;Defense-Mode", "npc_phlogstorm", 1.65, 1.25, 0.5, 0.5);
+				//Temperals_Spawner(npc, hp, 1, "sc60;Defense-Mode", "npc_phlogstorm", 1.65, 1.25, 0.5, 0.5);
 				SmiteNpcToDeath(npc.index);
 				CPrintToChatAll("{cyan}The Gambler{default}: I'll leave you guys with an Ancient Races{red} Defense System.");
 				//ForcePlayerLoss();
@@ -1180,9 +1181,7 @@ static void TheGambler_ClotThink(int iNPC)
 	}
 
 	if(npc.fl_Money >= npc.fl_Max_Money)//this is technically just there so he doesn't go interg.
-	{
 		npc.fl_Money = npc.fl_Max_Money;
-	}
 
 	float TimeExtendCash = 5000.0;
 	if((RaidModeTime - GetGameTime()) < 50.0 && GetURandomInt() % 30 == 21 && npc.fl_Money > TimeExtendCash && npc.i_RnD_Tier > 3)
@@ -1263,13 +1262,9 @@ static void TheGambler_ClotThink(int iNPC)
 		//I would've used this, but, i don't wanna modify zr's stuff so workaround it is.
 		//gameTime = GetGameTime(npc.index, 3); //3 == attack rate buffs
 		if(!npc.m_fbGunout)
-		{
 			TheGambler_SelfDefense_Melee(npc, gameTime, npc.m_iTarget, flDistanceToTarget);
-		}
 		else
-		{
 			TheGambler_SelfDefense_Guns(npc, gameTime, npc.m_iTarget, flDistanceToTarget);
-		}
 	}
 	else
 	{
