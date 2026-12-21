@@ -14,6 +14,8 @@ static int i_Introduction_Anim_State = 0;
 static float fl_DefaultSpeed = 300.0;
 static bool b_GamblerNoWaveScaleDmg = false;
 
+#define MAXEDOUTGAMBLER 999999999.0
+
 enum 
 {
 	GAMBLER_WEAPONGAIN_ANIM = 1,
@@ -54,6 +56,8 @@ static const char g_DeathSounds[][] = {
 
 public void TheGambler_OnMapStart_NPC()
 {
+	PrecacheSound("player/souls_receive2.wav");
+	PrecacheSound("mvm/mvm_tele_activate.wav");
 	PrecacheSoundArray(g_JawBreaker);
 	PrecacheSoundArray(g_WeaponSounds);
 	PrecacheSoundArray(g_SlotMachineSounds);
@@ -75,16 +79,35 @@ public void TheGambler_OnMapStart_NPC()
 	data.Flags = 0;
 	data.Category = Type_Hidden;
 	data.Func = ClotSummon;
+	data.Precache = ClotPrecache;
 	NPC_Add(data);
 	i_AngerLines_OfNonExistance = 0;
 	i_Introduction_Anim_State = 0;
+
+	strcopy(data.Name, sizeof(data.Name), "Gambler's Bomb");
+	strcopy(data.Plugin, sizeof(data.Plugin), "npc_gamblers_bomb");
+	strcopy(data.Icon, sizeof(data.Icon), "norm_headcrab_zombie");
+	data.IconCustom = true;
+	data.Flags = 0;
+	data.Category = Type_Hidden;
+	data.Func = ClotSummonBomb;
+	data.Precache = ClotPrecacheBomb;
+	NPC_Add(data);
+}
+
+static void ClotPrecache()
+{
+	PrecacheSound("player/souls_receive2.wav");
+	PrecacheSoundArray(g_JawBreaker);
+	PrecacheSoundArray(g_WeaponSounds);
+	PrecacheSoundArray(g_SlotMachineSounds);
+	PrecacheSoundArray(g_DeathSounds);
 }
 
 static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
 	return TheTemperalGambler(vecPos, vecAng, team, data);
 }
-
 methodmap TheTemperalGambler < CClotBody
 {
 	property float fl_Ability_Usage
@@ -287,7 +310,7 @@ methodmap TheTemperalGambler < CClotBody
 			{
 				this.i_RnD_Tier = 0;
 				this.RnD_Tier_Gain_Stats();
-				CPrintToChatAll("[{crimson}WARNING{default}] {yellow}RnD TIER MANAGED TO BE ON {orange}-1 {red}EMERGENCY FIXXX");
+				CPrintToChatAll("[{crimson}WARNING{default}] {yellow}RnD TIER MANAGED TO BE ON {orange}-1 {red}EMERGENCY FIX.");
 			}
 			case 0:
 			{
@@ -304,7 +327,7 @@ methodmap TheTemperalGambler < CClotBody
 				this.fl_SlotMachine_Min = 0.8;
 				this.fl_SlotMachine_Max = 1.55;
 				this.fl_CashGain_OnHit = 13.0;
-				this.fl_Printing_Money = 1.5;
+				this.fl_Printing_Money = 3.5;
 				this.fl_RnD_TierCost = 4000.0;
 				this.fl_Max_Money = 4000.0;
 				this.fl_Weapons_Costs = 525.0;
@@ -314,7 +337,7 @@ methodmap TheTemperalGambler < CClotBody
 				this.fl_SlotMachine_Min = 0.8;
 				this.fl_SlotMachine_Max = 1.79;
 				this.fl_CashGain_OnHit = 13.5;
-				this.fl_Printing_Money = 3.5;
+				this.fl_Printing_Money = 5.5;
 				this.fl_RnD_TierCost = 5000.0;
 				this.fl_Max_Money = 5000.0;
 				this.fl_Weapons_Costs = 625.0;
@@ -324,7 +347,7 @@ methodmap TheTemperalGambler < CClotBody
 				this.fl_SlotMachine_Min = 0.8;
 				this.fl_SlotMachine_Max = 1.95;
 				this.fl_CashGain_OnHit = 20.0;
-				this.fl_Printing_Money = 5.0;
+				this.fl_Printing_Money = 9.0;
 				this.fl_RnD_TierCost = 6000.0;
 				this.fl_Max_Money = 6000.0;
 				this.fl_Weapons_Costs = 825.0;
@@ -334,17 +357,17 @@ methodmap TheTemperalGambler < CClotBody
 				this.fl_SlotMachine_Min = 0.8;
 				this.fl_SlotMachine_Max = 2.15;
 				this.fl_CashGain_OnHit = 30.0;
-				this.fl_Printing_Money = 7.0;
+				this.fl_Printing_Money = 12.0;
 				this.fl_RnD_TierCost = 9000.0;
 				this.fl_Max_Money = 9000.0;
 				this.fl_Weapons_Costs = 625.0;
 			}
 			case 5:
 			{
-				this.fl_SlotMachine_Min = 0.85;
-				this.fl_SlotMachine_Max = 2.45;
-				this.fl_CashGain_OnHit = 40.0;
-				this.fl_Printing_Money = 9.0;
+				this.fl_SlotMachine_Min = 0.875;
+				this.fl_SlotMachine_Max = 3.45;
+				this.fl_CashGain_OnHit = 90.0;
+				this.fl_Printing_Money = 15.0;
 				this.fl_RnD_TierCost = 12000.0;
 				this.fl_Max_Money = 12000.0;
 				this.fl_Weapons_Costs = 2625.0;
@@ -352,11 +375,11 @@ methodmap TheTemperalGambler < CClotBody
 			default:
 			{
 				this.fl_SlotMachine_Min = 0.95;
-				this.fl_SlotMachine_Max = 2.75;
-				this.fl_CashGain_OnHit = 70.0;
-				this.fl_Printing_Money = 13.0;
-				this.fl_RnD_TierCost = 99999999.0;
-				this.fl_Max_Money = 2500000.0;
+				this.fl_SlotMachine_Max = 4.75;
+				this.fl_CashGain_OnHit = 200.0;
+				this.fl_Printing_Money = 23.0;
+				this.fl_RnD_TierCost = MAXEDOUTGAMBLER;
+				this.fl_Max_Money = 95000000.0;
 				this.fl_Weapons_Costs = 4625.0;
 			}
 		}
@@ -583,7 +606,7 @@ methodmap TheTemperalGambler < CClotBody
 		float buffamt = GetRandomFloat(0.75, 1.2);
 		this.fl_Damage_Bonus_BankRollers = (1.0 + buffamt);
 		bool low = (buffamt <= 1.0);
-		FormatEx(buffs, sizeof(buffs), "%s%sDamage Bonus %s by{default} %i%%", buffs, low ? "{green}" : "{orange}", low ? "decrease" : "increase", low ? (100 - RoundFloat(100 * buffamt)) : -(100 - RoundFloat(100 * buffamt)));
+		FormatEx(buffs, sizeof(buffs), "%s%sDMG Bonus %s by{default} %i%%", buffs, low ? "{green}" : "{orange}", low ? "decrease" : "increase", low ? (100 - RoundFloat(100 * buffamt)) : -(100 - RoundFloat(100 * buffamt)));
 
 		if(GetURandomInt() % chance == GetURandomInt() % chance)
 		{
@@ -594,10 +617,11 @@ methodmap TheTemperalGambler < CClotBody
 		chance = 2;
 		if(GetURandomInt() % chance == GetURandomInt() % chance)
 		{
-			buffamt = GetRandomFloat(1.05, 0.5);
+			//assume this is 55.5% faster attack speed that goes up to 5% less
+			buffamt = GetRandomFloat(1.0005, 0.99555);
 			this.fl_AttackSpeed_Bonus_BankRollers = buffamt;
 			low = (buffamt >= 1.0);
-			FormatEx(buffs, sizeof(buffs), "%s\n%sAttack-Speed Bonus %s by{default} %i%%", buffs, low ? "{green}" : "{orange}", low ? "decrease" : "increase", low ? -(100 - RoundFloat(100 * buffamt)) : (100 - RoundFloat(100 * buffamt)));
+			FormatEx(buffs, sizeof(buffs), "%s\n%sATK-Speed Bonus %s by{default} %i%%", buffs, low ? "{green}" : "{orange}", low ? "decreased" : "increased", low ? -(100 - RoundFloat(100 * buffamt)) : (100 - RoundFloat(100 * buffamt)));
 		}
 		
 		CPrintToChatAll("[{crimson}Bank Rollers{default}] {yellow}The Gambler gained:");
@@ -638,6 +662,7 @@ methodmap TheTemperalGambler < CClotBody
 		}
 		for(int client = 1; client <= MaxClients; client++)
 		{
+			//wished zr had the same g_playerstate as bvb so its safer to do these without calling too much the expensive native
 			if(!IsClientInGame(client))
 			{
 				continue;
@@ -764,6 +789,9 @@ methodmap TheTemperalGambler < CClotBody
 	}
 	public void RnD_Tier_Up()
 	{
+		if(this.fl_RnD_TierCost == MAXEDOUTGAMBLER)
+			return;
+		
 		if(this.i_RnD_Tier <= 5)//tier 6 is max
 		{
 			if(this.fl_Money >= this.fl_RnD_TierCost)
@@ -1315,7 +1343,7 @@ static void TheGambler_SelfDefense_Melee(TheTemperalGambler npc, float gameTime,
 	//		npc.m_flAttackHappens = 0.0;
 	//	}
 	//}
-	if(npc.m_flNextMeleeAttack > gameTime)
+	if(npc.m_flNextMeleeAttack > modifer_gt)
 	{
 		return;
 	}
@@ -1389,25 +1417,18 @@ static void TheGambler_SelfDefense_Melee(TheTemperalGambler npc, float gameTime,
 					
 				}
 			}
-			damage *= RaidModeScaling;
 			
 			npc.AddGesture(jawbreaker ? "ACT_MP_ATTACK_STAND_MELEE_SECONDARY" : "ACT_MP_ATTACK_STAND_MELEE");
 			
-			npc.m_flNextMeleeAttack = modifer_gt + attack;
-			//if(FuncHit && FuncHit == INVALID_FUNCTION)
+			npc.m_flNextMeleeAttack = gameTime + attack;
+			//if(!IsValidFunction(FuncHit))
 			//{
 			//	FuncHit = TheGambler_SingleDamage_Melee;
 			//}
-			int frames = 12;
+			//assume we are in the lowest tick amt, do 6 instead of 9
+			int frames = TickrateModifyInt != 66 ? 6 : 9;
 			float minVec[3] = {-64.0, -64.0, -128.0}, maxVec[3] = {64.0, 64.0, 128.0};
-			//DataPack pack = new DataPack();
-			//pack.WriteCell(EntIndexToEntRef(npc.index));
-			//pack.WriteFloat(damage);
-			//pack.WriteFunction(func);
-			//pack.WriteFloat(knockback);
-			//pack.WriteFloatArray(minVec, sizeof(minVec));
-			//pack.WriteFloatArray(maxVec, sizeof(maxVec));
-			//RequestFrames((aoe ? TheGambler_AoEDamage_Melee : Temperals_SingleDamage_Melee), frames, pack);
+			
 			Npc_MeleeAttack_Temperals Melee;
 			Melee.index = npc.index;
 			Melee.damage = damage;
@@ -1425,40 +1446,43 @@ static void TheGambler_SelfDefense_Melee(TheTemperalGambler npc, float gameTime,
 
 static float TheGambler_MeleeDamage_Tier(TheTemperalGambler npc)
 {
-	float damage = 8.0;
 	switch(npc.i_RnD_Tier)
 	{
-		case -1, 0:
-			damage = 8.0;
 		case 1:
-			damage = 10.0;
+			return 10.0;
 		case 2:
-			damage = 12.0;
+			return 12.0;
 		case 3:
-			damage = 14.0;
+			return 14.0;
 		case 4:
-			damage = 16.0;
+			return 16.0;
 		case 5:
-			damage = 18.0;
-		default:
-			damage = 20.0;
+			return 18.0;
+		case 6:
+			return 20.0;
 	}
 
-	return damage;
+	return 8.0;
 }
 
 static void TheGambler_OnTimeHitGains(int entity, int victim, float damage, bool PlaySound)
 {
-	TheGambler npc = view_as<TheGambler>(entity);
-
-	npc.fl_Money += 20.0;
+	view_as<TheGambler>(entity).fl_Money += 70.0;
 }
 static void TheGambler_OnTimeHitGains_SingleTarget(int entity, int victim, float damage)
 {
-	TheGambler npc = view_as<TheGambler>(entity);
-	npc.fl_Money += 20.0;
+	view_as<TheGambler>(entity).fl_Money += 70.0;
 }
 
+static void TheGambler_SoulDrainer_OnHit(int entity, int victim, float damage, bool PlaySound)
+{
+	float Health = float(GetEntProp(entity, Prop_Data, "m_iHealth"));
+	float MaxHealth = float(ReturnEntityMaxHealth(entity));
+	float HealthGain = (MaxHealth *= PlaySound ? 0.0025 : 0.0125);
+
+	SetEntProp(entity, Prop_Data, "m_iHealth", RoundFloat(HealthGain));
+	EmitSoundToAll("player/souls_receive2.wav", victim, _, _, _, 0.8, 90);
+}
 static void TheGambler_JawBreaker_OnHit(int entity, int victim, float damage, bool PlaySound)
 {
 	if(PlaySound)//Exists so he cannot shut them down entirely
@@ -1638,3 +1662,25 @@ static void TheGambler_Intro_Apply(TheTemperalGambler npc, float Loc[3], int col
 	TE_SetupBeamPoints(Loc, endLoc, g_Ruina_BEAM_lightning, 0, 0, 0, 0.8, 16.0, 16.0, 1, 15.0, color, 0);
 	TE_SendToAll();
 }
+
+static void ClotPrecacheBomb()
+{
+	PrecacheSound("mvm/mvm_tele_activate.wav");
+}
+
+static any ClotSummonBomb(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
+{
+	return TheTemperalGamblersBomb(vecPos, vecAng, team, data);
+}
+methodmap TheTemperalGamblersBomb < CClotBody
+{
+	public TheTemperalGamblersBomb(float vecPos[3], float vecAng[3], int ally, const char[] data)
+	{
+		TheTemperalGamblersBomb npc = view_as<TheTemperalGamblersBomb>(CClotBody(vecPos, vecAng, "models/player/spy.mdl", "1.35", "30000", ally, false, true, true, true));
+		
+		i_NpcWeight[npc.index] = 999;
+	}
+}
+
+
+#undef MAXEDOUTGAMBLER
