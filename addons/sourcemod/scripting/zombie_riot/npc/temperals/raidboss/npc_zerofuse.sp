@@ -92,7 +92,7 @@ static void ClotPrecache()
 	PrecacheSoundArray(g_MeleeMissSounds);
 	PrecacheSoundArray(g_ExplosionSound);
 	PrecacheSoundArray(g_Zerofuse_SoundUsage);
-	PrecacheCustomSoundArray(g_Stabbed);
+	PrecacheSoundArray(g_Stabbed);
 	//PrecacheSoundCustom("");
 }
 

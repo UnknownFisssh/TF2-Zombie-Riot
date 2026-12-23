@@ -690,4 +690,27 @@ stock void PrecacheCustomSoundList(const char[][] array, int length)
 	}
 }
 
-#define PrecacheCustomSoundArray(%1)		PrecacheSoundList(%1, sizeof(%1))
+stock void SetColorOfEntity(int entity, int r = 255, int g = 255, int b = 255, int alpha = 255)
+{
+	if(alpha != 255)
+		SetEntityRenderMode(entity, RENDER_TRANSCOLOR);
+	else
+	{
+		if(GetEntityRenderMode(entity) != RENDER_NORMAL)//Force Reset the entitys rendercolor
+			SetEntityRenderMode(entity, RENDER_NORMAL);
+	}
+
+	SetEntityRenderColor(entity, r, g, b, alpha);
+}
+
+//what happened here? this wasn't the original thing
+//#define PrecacheCustomSoundArray(%1)		PrecacheSoundList(%1, sizeof(%1))
+//anyway this is mostly used to fast precache multiple custom sounds at once
+stock void PrecacheCustomSoundList(const char[][] array, int length)
+{
+    for(int i; i < length; i++)
+    {
+		PrecacheSoundCustom(array[i]);
+    }
+}
+#define PrecacheCustomSoundArray(%1)		PrecacheCustomSoundList(%1, sizeof(%1))
